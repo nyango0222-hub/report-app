@@ -100,8 +100,7 @@
       const [sending, setSending] = useState(false);
       const [sendStatus, setSendStatus] = useState(null);
       const [restored, setRestored] = useState(
-        (savedWork && Object.keys(savedWork).length > 0) ||
-        (savedLissage && Object.keys(savedLissage).length > 0)
+        savedWork && Object.keys(savedWork).length > 0
       );
 
       // 業務報告（前回データがあれば復元）
@@ -323,16 +322,16 @@
                 </button>
 
                 <button
-                  onClick={() => setView('lissage')}
+                  disabled
                   style={{
-                    width: '100%', padding: '26px 22px', background: C.rose, color: '#fff',
+                    width: '100%', padding: '26px 22px', background: '#9AA0A6', color: '#fff',
                     border: 'none', borderRadius: 16, textAlign: 'left',
-                    cursor: 'pointer', boxShadow: '0 6px 16px rgba(139,73,96,0.2)',
+                    cursor: 'not-allowed', opacity: 0.85,
                   }}
                 >
                   <div style={{ fontSize: 11, opacity: 0.65, marginBottom: 6, letterSpacing: '0.15em' }}>WEEKLY REPORT</div>
                   <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>リサージ活動報告</div>
-                  <div style={{ fontSize: 13, opacity: 0.78 }}>週次 ・ 活動実績 / 振り返り</div>
+                  <div style={{ fontSize: 13, opacity: 0.95, lineHeight: 1.7 }}>支社編成にともない報告が終了しました。<br />ご協力ありがとうございました。</div>
                 </button>
 
                 {restored && (
@@ -417,62 +416,18 @@
               </>
             )}
 
-            {/* ===== リサージフォーム ===== */}
+            {/* ===== リサージフォーム（報告終了） ===== */}
             {view === 'lissage' && (
               <>
-                <Header onBack={() => setView('home')} title="リサージ活動報告" accent={C.rose}
-                  onClear={() => { if (confirm('リサージ活動報告の入力内容をすべてクリアしますか？')) resetLissage(); }} />
+                <Header onBack={() => setView('home')} title="リサージ活動報告" accent={C.rose} />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 22 }}>
-                  <div>
-                    <label style={labelStyle}>開始日</label>
-                    <input type="date" value={lStartDate}
-                      onChange={(e) => setLStartDate(e.target.value)} style={inputStyle} />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>終了日</label>
-                    <input type="date" value={lEndDate}
-                      onChange={(e) => setLEndDate(e.target.value)} style={inputStyle} />
-                  </div>
+                <div style={{
+                  background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12,
+                  padding: '32px 20px', textAlign: 'center',
+                  fontSize: 15, lineHeight: 2, color: C.ink,
+                }}>
+                  支社編成にともない報告が終了しました。<br />ご協力ありがとうございました。
                 </div>
-
-                <div style={sectionTitle()}>期間実績</div>
-                <div style={{ position: 'relative' }}>
-                  <input type="text" inputMode="numeric" value={fmtNum(lPeriodAmount)}
-                    onChange={(e) => setLPeriodAmount(e.target.value.replace(/[^\d]/g, ''))}
-                    style={{ ...inputStyle, paddingRight: 36 }} placeholder="62,549" />
-                  <span style={{ position: 'absolute', right: 14, top: 13, color: C.inkSoft, fontSize: 14 }}>円</span>
-                </div>
-
-                <div style={sectionTitle({ marginTop: 26 })}>活動</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <ActivityInput label="声掛け" value={lCallOut} onChange={setLCallOut} C={C} />
-                  <ActivityInput label="プレ" value={lPre} onChange={setLPre} C={C} />
-                  <ActivityInput label="3AC" value={l3AC} onChange={setL3AC} C={C} />
-                  <ActivityInput label="スキメン新規" value={lSkinMen} onChange={setLSkinMen} C={C} />
-                </div>
-
-                <div style={sectionTitle({ marginTop: 26 })}>振り返りと反省</div>
-                <div style={{ fontSize: 11, color: C.inkSoft, marginBottom: 6 }}>1行=1項目</div>
-                <textarea value={lReflection} onChange={(e) => setLReflection(e.target.value)} rows={5}
-                  style={{ ...inputStyle, height: 'auto', padding: 14, resize: 'vertical', lineHeight: 1.7 }}
-                  placeholder="今週目標6万のところ、2日合計で55749円&#10;LINEを見てきてくださった方は接客販売した方の中には不在のため、別のアピール方法も実施" />
-
-                <div style={sectionTitle({ marginTop: 26 })}>次週の取り組み</div>
-                <textarea value={lNextWeek} onChange={(e) => setLNextWeek(e.target.value)} rows={4}
-                  style={{ ...inputStyle, height: 'auto', padding: 14, resize: 'vertical', lineHeight: 1.7 }}
-                  placeholder="接客台にホワイトボードを乗せて毎日違う取り組みを記載" />
-
-                <div style={sectionTitle({ marginTop: 26 })}>次回お約束人数</div>
-                <div style={{ position: 'relative' }}>
-                  <input type="text" inputMode="numeric" value={fmtNum(lNextAppt)}
-                    onChange={(e) => setLNextAppt(e.target.value.replace(/[^\d]/g, ''))}
-                    style={{ ...inputStyle, paddingRight: 36 }} placeholder="0" />
-                  <span style={{ position: 'absolute', right: 14, top: 13, color: C.inkSoft, fontSize: 14 }}>人</span>
-                </div>
-
-                <FixedBottomButton color={C.rose} label="文章を生成" icon={<Icon.FileText />}
-                  onClick={() => { setReportText(generateLissage()); setLastForm('lissage'); setSendStatus(null); setView('result'); }} />
               </>
             )}
 
