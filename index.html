@@ -37,7 +37,6 @@
     // localStorage ヘルパー（自動保存・復元）
     // ============================================================
     const LS_WORK = 'niitsu_report_work_v1';
-    const LS_LISSAGE = 'niitsu_report_lissage_v1';
 
     const loadLS = (key) => {
       try {
@@ -91,7 +90,6 @@
     function App() {
       // localStorage から前回データを復元
       const savedWork = loadLS(LS_WORK) || {};
-      const savedLissage = loadLS(LS_LISSAGE) || {};
 
       const [view, setView] = useState('home');
       const [lastForm, setLastForm] = useState('work');
@@ -117,17 +115,6 @@
       // 日次生産性（前日分）：Claudeにまとめてもらった文章を貼り付ける
       const [dProdText, setDProdText] = useState(savedWork.dProdText || '');
 
-      // リサージ（前回データがあれば復元）
-      const [lStartDate, setLStartDate] = useState(savedLissage.lStartDate || todayStr());
-      const [lEndDate, setLEndDate] = useState(savedLissage.lEndDate || todayStr());
-      const [lPeriodAmount, setLPeriodAmount] = useState(savedLissage.lPeriodAmount || '');
-      const [lCallOut, setLCallOut] = useState(savedLissage.lCallOut || '');
-      const [lPre, setLPre] = useState(savedLissage.lPre || '');
-      const [l3AC, setL3AC] = useState(savedLissage.l3AC || '');
-      const [lSkinMen, setLSkinMen] = useState(savedLissage.lSkinMen || '');
-      const [lReflection, setLReflection] = useState(savedLissage.lReflection || '');
-      const [lNextWeek, setLNextWeek] = useState(savedLissage.lNextWeek || '');
-      const [lNextAppt, setLNextAppt] = useState(savedLissage.lNextAppt || '');
 
       // 業務報告データを自動保存
       useEffect(() => {
@@ -140,14 +127,6 @@
           profitAmount, profitIsMinus, profitPercent, workActions, workOther,
           dProdText]);
 
-      // リサージデータを自動保存
-      useEffect(() => {
-        saveLS(LS_LISSAGE, {
-          lStartDate, lEndDate, lPeriodAmount, lCallOut, lPre,
-          l3AC, lSkinMen, lReflection, lNextWeek, lNextAppt,
-        });
-      }, [lStartDate, lEndDate, lPeriodAmount, lCallOut, lPre,
-          l3AC, lSkinMen, lReflection, lNextWeek, lNextAppt]);
 
       // 業務報告フォームをリセット
       const resetWork = () => {
@@ -159,13 +138,6 @@
         clearLS(LS_WORK);
       };
 
-      // リサージフォームをリセット
-      const resetLissage = () => {
-        setLStartDate(todayStr()); setLEndDate(todayStr());
-        setLPeriodAmount(''); setLCallOut(''); setLPre('');
-        setL3AC(''); setLSkinMen(''); setLReflection(''); setLNextWeek(''); setLNextAppt('');
-        clearLS(LS_LISSAGE);
-      };
 
       // 業務報告の期間自動計算（基準日の前日まで、必ず1日スタート）
       const workPeriod = useMemo(() => {
@@ -204,14 +176,6 @@
         return t;
       };
 
-      const generateLissage = () => {
-        const s = new Date(lStartDate + 'T00:00:00');
-        const e = new Date(lEndDate + 'T00:00:00');
-        const period = `${fmtMD(s)}〜${fmtMD(e)}`;
-        const ref = lReflection.split('\n').map(l => l.trim()).filter(Boolean).map(l => `・${l}`).join('\n');
-        const nw = lNextWeek.split('\n').map(l => l.trim()).filter(Boolean).map(l => `・${l}`).join('\n');
-        return `リサージ活動報告です。\n${period}\n期間実績${fmtNum(lPeriodAmount)}円\n【活動】\n声掛け${lCallOut || 0}人\nプレ${lPre || 0}人\n3AC${l3AC || 0}人\nスキメン新規${lSkinMen || 0}人\n【振り返りと反省】\n${ref}\n【次週】\n${nw}\n【次回お約束人数】\n${lNextAppt || 0}人`;
-      };
 
       const handleCopy = async () => {
         try {
@@ -249,7 +213,6 @@
             setSendStatus('success');
             // 送信成功 → 該当フォームの入力データをクリア
             if (lastForm === 'work') resetWork();
-            else if (lastForm === 'lissage') resetLissage();
           } else {
             setSendStatus('error');
           }
@@ -268,7 +231,6 @@
         inkSoft: '#6B7280',
         border: '#E5DDD0',
         navy: '#2D4A5F',
-        rose: '#8B4960',
         line: '#06C755',
         minus: '#C7544A',
         success: '#5A7D6A',
@@ -321,18 +283,6 @@
                   <div style={{ fontSize: 13, opacity: 0.78 }}>日次 ・ 売上 / 粗利 / 実施事項</div>
                 </button>
 
-                <button
-                  disabled
-                  style={{
-                    width: '100%', padding: '26px 22px', background: '#9AA0A6', color: '#fff',
-                    border: 'none', borderRadius: 16, textAlign: 'left',
-                    cursor: 'not-allowed', opacity: 0.85,
-                  }}
-                >
-                  <div style={{ fontSize: 11, opacity: 0.65, marginBottom: 6, letterSpacing: '0.15em' }}>WEEKLY REPORT</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>リサージ活動報告</div>
-                  <div style={{ fontSize: 13, opacity: 0.95, lineHeight: 1.7 }}>支社編成にともない報告が終了しました。<br />ご協力ありがとうございました。</div>
-                </button>
 
                 {restored && (
                   <div style={{
@@ -416,20 +366,6 @@
               </>
             )}
 
-            {/* ===== リサージフォーム（報告終了） ===== */}
-            {view === 'lissage' && (
-              <>
-                <Header onBack={() => setView('home')} title="リサージ活動報告" accent={C.rose} />
-
-                <div style={{
-                  background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12,
-                  padding: '32px 20px', textAlign: 'center',
-                  fontSize: 15, lineHeight: 2, color: C.ink,
-                }}>
-                  支社編成にともない報告が終了しました。<br />ご協力ありがとうございました。
-                </div>
-              </>
-            )}
 
             {/* ===== 結果表示 ===== */}
             {view === 'result' && (
